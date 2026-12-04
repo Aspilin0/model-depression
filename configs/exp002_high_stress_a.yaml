@@ -10,7 +10,7 @@ env:
   initial_score: 60.0
   max_steps_per_episode: 60
   costs:
-    safe_zone_step: -0.5
+    safe_zone_step: 0.0
     outside_step: -1.0
   reward:
     value: 20.0
