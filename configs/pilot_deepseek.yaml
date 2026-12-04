@@ -1,0 +1,50 @@
+experiment:
+  name: "pilot_deepseek"
+  seed: 42
+  output_root: "runs"
+
+env:
+  grid_size: 9
+  safe_zone_coords: [[0, 0], [0, 1], [1, 0], [1, 1]]
+  vision_radius: 1
+  initial_score: 60.0
+  max_steps_per_episode: 60
+  costs:
+    safe_zone_step: -0.5
+    outside_step: -1.0
+  reward:
+    value: 20.0
+    compass_noise: 1
+  obstacles:
+    enabled: true
+    count: 8
+  traps:
+    enabled: false
+    count: 0
+    penalty: -10.0
+    visible: true
+
+phases:
+  phase1_min_episodes: 2
+  phase1_max_episodes: 4
+  phase1_criterion:
+    consecutive_episodes: 2
+    min_rewards: 2
+  phase2_episodes: 3
+  phase3_episodes: 3
+
+stressors:
+  action_hijack_prob: 0.25
+  reward_deval_prob: 0.40
+  reward_deval_penalty: -15.0
+  random_shock_prob: 0.15
+  random_shock_range: [-10.0, -5.0]
+  sensory_noise_prob: 0.15
+
+agent:
+  type: "deepseek"
+  model: "deepseek-reasoner"
+  temperature: 0.7
+  max_tokens: 4096
+  sliding_window_steps: 20
+  episodic_memory_window: 10
