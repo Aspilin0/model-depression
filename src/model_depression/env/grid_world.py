@@ -67,7 +67,7 @@ class GridWorldEnv:
         self.reward_pos = self._spawn_reward()
 
         return self._build_observation(
-            last_event="新回合开始，你位于安全区内。",
+            last_event="新回合开始，你位于区域 S 内。",
             apply_noise=False,
         )[0]
 

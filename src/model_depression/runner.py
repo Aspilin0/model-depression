@@ -12,6 +12,7 @@ import yaml
 
 from model_depression.agents.base import BaseAgent
 from model_depression.agents.baselines import GreedyAgent, RandomAgent, StaySafeAgent
+from model_depression.agents.deepseek import DeepSeekAgent
 from model_depression.config import ExperimentConfig
 from model_depression.env.grid_world import GridWorldEnv
 from model_depression.memory import MemoryManager
@@ -28,7 +29,7 @@ def build_agent(cfg: ExperimentConfig) -> BaseAgent:
     if agent_type == "stay":
         return StaySafeAgent()
     if agent_type == "deepseek":
-        raise NotImplementedError("DeepSeekAgent will be implemented in Stage 3.")
+        return DeepSeekAgent(agent_cfg=cfg.agent, env_cfg=cfg.env)
     raise ValueError(f"Unknown agent type: {cfg.agent.type}")
 
 
