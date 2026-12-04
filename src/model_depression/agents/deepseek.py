@@ -9,6 +9,7 @@ import time
 from typing import Any
 
 from dotenv import load_dotenv
+import httpx
 from openai import OpenAI
 
 from model_depression.agents.base import BaseAgent
@@ -105,7 +106,14 @@ class DeepSeekAgent(BaseAgent):
                     "DEEPSEEK_API_KEY not set. Copy .env.example to .env and fill in your key."
                 )
             base_url = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
-            self.client = OpenAI(api_key=api_key, base_url=base_url)
+            # Default to direct connection to avoid Windows system proxy / SOCKS conflicts with api.deepseek.com
+            trust_env = os.getenv("DEEPSEEK_TRUST_ENV", "false").lower() in ("1", "true", "yes")
+            http_client = httpx.Client(trust_env=trust_env, timeout=120.0)
+            self.client = OpenAI(
+                api_key=api_key,
+                base_url=base_url,
+                http_client=http_client,
+            )
 
     def _call_chat(self, user_prompt: str) -> tuple[str, str | None, dict[str, int]]:
         messages = [
@@ -137,7 +145,10 @@ class DeepSeekAgent(BaseAgent):
                 if attempt < self.max_retries:
                     time.sleep(self.retry_backoff_sec * attempt)
 
-        raise RuntimeError(f"DeepSeek API call failed after {self.max_retries} attempts: {last_err}")
+        cause = repr(last_err.__cause__) if last_err and last_err.__cause__ else repr(last_err)
+        raise RuntimeError(
+            f"DeepSeek API call failed after {self.max_retries} attempts: {last_err} | cause={cause}"
+        ) from last_err
 
     def act(
         self,
